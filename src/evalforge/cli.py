@@ -235,9 +235,11 @@ def demo_reset(
 ):
     """CLI trigger for authenticated demo reset."""
     settings = get_settings()
-    admin_key = key or settings.demo_admin_key
     if not settings.demo_mode:
         console.print("[bold red]Error:[/bold red] Demo reset is disabled outside demo mode (DEMO_MODE=false)")
+        raise typer.Exit(code=1)
+    if key is not None and key != settings.demo_admin_key:
+        console.print("[bold red]Error:[/bold red] Invalid demo admin key")
         raise typer.Exit(code=1)
 
     repo = get_repo()
