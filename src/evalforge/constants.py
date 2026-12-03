@@ -9,6 +9,9 @@ MODEL_PRICING = {
     "gpt-4o": {"input_per_1m": 5.00, "output_per_1m": 15.00},
     "claude-3-5-sonnet": {"input_per_1m": 3.00, "output_per_1m": 15.00},
     "claude-3-haiku": {"input_per_1m": 0.25, "output_per_1m": 1.25},
+    # Gemini Developer API Paid Tier (Standard) pricing per 1M tokens (output includes thinking tokens).
+    # Source: https://ai.google.dev/gemini-api/docs/pricing (Gemini 3.5 Flash-Lite)
+    "gemini-3.5-flash-lite": {"input_per_1m": 0.30, "output_per_1m": 2.50},
 }
 
 # Default pass bands for rubric and tolerant scorers

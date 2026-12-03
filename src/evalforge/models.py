@@ -2,7 +2,7 @@ from __future__ import annotations
 import hashlib
 import json
 from typing import Any, Optional, Union
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from evalforge.constants import (
     ADAPTER_VERSION,
     SCORER_VERSION,
@@ -37,13 +37,22 @@ class Dataset(BaseModel):
 class ModelConfig(BaseModel):
     """Execution configuration for an AI model/prompt."""
     id: str
-    provider: str = Field(..., description="Provider: mock, fixture, openai, etc.")
+    provider: str = Field(..., description="Provider: mock, fixture, openai, gemini, etc.")
     model: str = Field(..., description="Model identifier")
     prompt: str = Field(..., description="Path to prompt file or prompt template text")
     temperature: float = Field(default=0.0)
     max_tokens: int = Field(default=1024)
     parameters: dict[str, Any] = Field(default_factory=dict)
     config_hash: Optional[str] = Field(default=None)
+
+    @model_validator(mode="before")
+    @classmethod
+    def default_model_for_provider(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            provider = str(data.get("provider", "")).lower()
+            if provider == "gemini" and not data.get("model"):
+                return {**data, "model": "gemini-3.5-flash-lite"}
+        return data
 
     def compute_hash(self, prompt_content: str) -> str:
         payload = json.dumps({

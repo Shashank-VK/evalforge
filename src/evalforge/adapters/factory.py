@@ -1,6 +1,7 @@
 from typing import Optional
 from evalforge.adapters.base import ProviderAdapter
 from evalforge.adapters.fixture import FixtureAdapter
+from evalforge.adapters.gemini_adapter import GeminiAdapter
 from evalforge.adapters.mock import MockAdapter
 from evalforge.adapters.openai_adapter import OpenAIAdapter
 from evalforge.storage.repository import Repository
@@ -22,6 +23,8 @@ def get_adapter(
         return MockAdapter()
     elif provider_lower in ("openai", "litellm", "hosted"):
         return OpenAIAdapter(repository=repository)
+    elif provider_lower == "gemini":
+        return GeminiAdapter(repository=repository)
     else:
         # Fallback to MockAdapter with warning
         return MockAdapter()
