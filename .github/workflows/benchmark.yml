@@ -1,12 +1,14 @@
 name: Live Model Benchmark (Manual)
 
 on:
+  schedule:
+    - cron: '0 9 * * 1'
   workflow_dispatch:
     inputs:
       experiment_spec:
         description: "Path to experiment spec file"
         required: true
-        default: "experiments/support_eval.yaml"
+        default: "experiments/live_weekly.yaml"
       spending_cap_usd:
         description: "Maximum budget limit in USD"
         required: true
@@ -33,10 +35,10 @@ jobs:
 
       - name: Execute Benchmark Run
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          MAX_RUN_COST_USD: ${{ github.event.inputs.spending_cap_usd }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MAX_RUN_COST_USD: ${{ inputs.spending_cap_usd || '5.00' }}
         run: |
-          evalforge run "${{ github.event.inputs.experiment_spec }}" --spending-cap "${{ github.event.inputs.spending_cap_usd }}"
+          evalforge run "${{ inputs.experiment_spec || 'experiments/live_weekly.yaml' }}" --spending-cap "${{ inputs.spending_cap_usd || '5.00' }}"
           
           # Find latest run ID and export HTML report
           LATEST_RUN_ID=$(python -c "from evalforge.storage.repository import Repository; r = Repository('evalforge.db'); print(r.list_runs()[0].id)")

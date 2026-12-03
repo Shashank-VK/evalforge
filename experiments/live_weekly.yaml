@@ -1,0 +1,20 @@
+name: live_weekly_gemini_check
+cases: datasets/support.jsonl
+spending_cap_usd: 5.00
+max_concurrency: 4
+max_retries: 3
+seed: 42
+
+configs:
+  - id: gemini_flash_lite
+    provider: gemini
+    model: gemini-3.5-flash-lite
+    prompt: prompts/support_v2.txt
+    temperature: 0.0
+    max_tokens: 300
+
+scorers:
+  - contains
+  - semantic_similarity
+  - citation
+  - rubric: rubrics/helpful.yaml
